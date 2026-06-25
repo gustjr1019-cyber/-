@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>최종 진화형 헬스케어 & 수면 매니저 v3.0</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --success-color: #4ade80;
+            --warning-color: #fbbf24;
+            --danger-color: #f87171;
+            --input-bg: #334155;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+        h1, h2 { text-align: center; color: var(--accent-color); margin-top: 10px; }
+        .section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .input-group input {
+            margin-top: 5px;
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            background: var(--input-bg);
+            color: white;
+            text-align: center;
+            font-size: 14px;
+        }
+        .flex-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .flex-group input, .flex-group button, .flex-group select {
+            flex: 1; padding: 12px; border-radius: 8px; border: none; font-size: 15px;
+        }
+        input, select { background: var(--input-bg); color: white; box-sizing: border-box; }
+        button {
+            background: var(--accent-color);
+            color: #0f172a;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        
+        /* 대시보드 박스 통합 레이아웃 */
+        .dashboard-box {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .dashboard-header {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--accent-color);
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .comparison-container {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .progress-container {
+            margin-top: 12px;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .progress-bar-bg {
+            background: #334155;
+            border-radius: 10px;
+            height: 14px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .target-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #ffffff;
+            box-shadow: 0 0 4px #fff;
+        }
+
+        .macro-comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+        .macro-comparison-card {
+            background: #334155;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .macro-comparison-card span { color: #94a3b8; font-size: 11px; }
+
+        /* 생체 지표 Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .metric-card {
+            background: #334155;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .metric-title { font-size: 13px; color: #94a3b8; }
+        .metric-value { font-size: 18px; font-weight: bold; margin-top: 5px; }
+
+        /* 모바일 터치 대응 다이얼 */
+        .dial-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+        .dial {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 12px solid #334155;
+            position: relative;
+            cursor: grab;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+        .dial-handle {
+            width: 24px;
+            height: 24px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            position: absolute;
+            top: -12px;
+            left: calc(50% - 12px);
+            transform-origin: 12px 112px;
+        }
+        .dial-value { font-size: 26px; font-weight: bold; color: var(--text-color); }
+        .cycle-info { font-size: 13px; color: #94a3b8; margin-top: 5px; }
+
+        .character-box { font-size: 50px; text-align: center; margin: 10px 0; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        /* 캘린더 */
+        .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 15px; }
+        .calendar-day { padding: 8px 0; background: #334155; border-radius: 5px; text-align: center; font-size: 12px; }
+        .calendar-day.recorded { background: var(--success-color); color: #0f172a; font-weight: bold; }
+
+        /* 영양성분 리스트 */
+        .list-item {
+            background: #334155; padding: 12px; border-radius: 8px; margin-top: 10px;
+            display: flex; flex-direction: column; gap: 6px; font-size: 13px;
+        }
+        .food-summary { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #475569; padding-bottom: 4px; }
+        .nutrition-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚡ 스펙 맞춤형 종합 헬스케어 매니저 v3.0</h1>
+
+    <!-- 신체 스펙 입력 섹션 -->
+    <div class="section" style="background: rgba(56, 189, 248, 0.05); padding: 15px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.2);">
+        <h2 style="font-size: 16px; margin-top: 0; text-align: left; color: var(--text-color);">🏃‍♂️ 나의 실시간 신체 스펙 입력</h2>
+        <div class="grid-4">
+            <div class="input-group">신장(cm)<input type="number" id="spec-height" value="175" oninput="calculateTargets()"></div>
+            <div class="input-group">체중(kg)<input type="number" id="spec-weight" value="75" oninput="calculateTargets()"></div>
+            <div class="input-group">체지방량(kg)<input type="number" id="spec-fat" value="12" oninput="calculateTargets()"></div>
+            <div class="input-group">근육량(kg)<input type="number" id="spec-muscle" value="36" oninput="calculateTargets()"></div>
+        </div>
+    </div>
+
+    <!-- 신체 맞춤 목표치 & 오늘 하루 실시간 합산 통합 대시보드 -->
+    <div class="section dashboard-box">
+        <div class="dashboard-header">
+            <span>📊 실시간 신체맞춤 영양 대시보드</span>
+            <span style="font-size:12px; color:var(--success-color);" id="bulk-type-text">린매스업 모드</span>
+        </div>
+        
+        <!-- 칼로리 실시간 합산 대시보드 -->
+        <div class="progress-container">
+            <div class="progress-label">
+                <strong>🔥 하루 칼로리 총합 (목표 대비)</strong>
+                <span id="kcal-summary-text">0 / 2625 kcal (0%)</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="kcal-progress-bar" style="background: var(--accent-color);"></div>
+            </div>
+        </div>
+
+        <!-- 단백질 실시간 합산 대시보드 -->
+        <div class="progress-container">
+            <div class="progress-label">
+                <strong>💪 하루 단백질 총합 (목표 대비)</strong>
+                <span id="protein-summary-text">0 / 150 g (0%)</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="protein-progress-bar" style="background: var(--success-color);"></div>
+            </div>
+        </div>
+
+        <!-- 한눈에 보기 편한 세부 매크로 성분 실시간 비교판 -->
+        <div class="comparison-container">
+            <div style="font-size: 13px; font-weight: bold; margin-bottom: 8px; color: #94a3b8;">🎯 목표량 vs 🍴 현재 실시간 섭취량</div>
+            <div class="macro-comparison-grid">
+                <div class="macro-comparison-card">
+                    <span>🍞 탄수화물</span><br>
+                    목표: <strong id="target-carb">328g</strong><br>
+                    현재: <span id="current-carb" style="color:var(--accent-color); font-weight:bold;">0g</span>
+                </div>
+                <div class="macro-comparison-card">
+                    <span>🥑 지방</span><br>
+                    목표: <strong id="target-fat">65g</strong><br>
+                    현재: <span id="current-fat" style="color:var(--accent-color); font-weight:bold;">0g</span>
+                </div>
+                <div class="macro-comparison-card">
+                    <span>🍬 당류</span><br>
+                    제한: <strong id="target-sugar">65g</strong><br>
+                    현재: <span id="current-sugar" style="color:var(--warning-color); font-weight:bold;">0g</span>
+                </div>
+                <div class="macro-comparison-card">
+                    <span>🧀 포화지방</span><br>
+                    제한: <strong id="target-sfat">20g</strong><br>
+                    currently: <span id="current-sfat" style="color:var(--warning-color); font-weight:bold;">0g</span>
+                </div>
+                <div class="macro-comparison-card">
+                    <span>🍿 트랜스지방</span><br>
+                    제한: <strong id="target-tfat">2g</strong><br>
+                    현재: <span id="current-tfat" style="color:var(--danger-color); font-weight:bold;">0g</span>
+                </div>
+                <div class="macro-comparison-card">
+                    <span>🍳 콜레스테롤</span><br>
+                    제한: <strong id="target-chol">300mg</strong><br>
+                    현재: <span id="current-chol" style="color:var(--accent-color); font-weight:bold;">0mg</span>
+                </div>
+            </div>
+            <div style="margin-top: 8px; font-size: 12px; background: #1e293b; padding: 6px; border-radius: 4px; text-align: center;">
+                🧂 나트륨 제한치: <strong id="target-sodium">2000mg</strong> | 현재 총 섭취량: <span id="current-sodium" style="color:var(--accent-color); font-weight:bold;">0mg</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 캐릭터 및 생체 상태 대시보드 -->
+    <div class="section">
+        <div class="character-box" id="character">💪🦁</div>
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-title">🔥 신체 활력도</div><div class="metric-value" id="m-vitality">-</div></div>
+            <div class="metric-card"><div class="metric-title">🛡️ 면역력 수준</div><div class="metric-value" id="m-immunity">-</div></div>
+            <div class="metric-card"><div class="metric-title">🧠 두뇌 집중력</div><div class="metric-value" id="m-focus">-</div></div>
+            <div class="metric-card"><div class="metric-title">📉 근손실 위험도</div><div class="metric-value" id="m-muscle-risk">-</div></div>
+        </div>
+        <p id="feedback-text" style="text-align: center; color: #cbd5e1; font-size: 14px; line-height: 1.5; padding: 0 10px;"></p>
+    </div>
+
+    <!-- 터치 대응 수면 다이얼 -->
+    <div class="section">
+        <h2>수면 조작 다이얼 (90분 사이클)</h2>
+        <div class="dial-container">
+            <div class="dial" id="sleep-dial">
+                <div class="dial-handle" id="dial-handle"></div>
+                <div class="dial-value" id="dial-value">7.5 hrs</div>
+                <div class="cycle-info" id="cycle-value">(5 사이클 만족)</div>
+            </div>
+            <div class="flex-group" style="margin-top: 20px; width: 100%;">
+                <select id="sleep-quality">
+                    <option value="good" selected>😊 중간에 안 깨고 숙면</option>
+                    <option value="normal">😐 무난하게 잠 들어옴</option>
+                    <option value="bad">🥱 자주 뒤척이고 깸</option>
+                </select>
+                <button onclick="saveSleepRecord()">상태 기록</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 식단 연산 엔진 -->
+    <div class="section">
+        <h2>음식 섭취 및 헬스 연산 (실시간 반영)</h2>
+        <div class="flex-group">
+            <input type="text" id="food-input" placeholder="예: 닭가슴살 200g, 계란 3개">
+            <button onclick="analyzeFood()">영양 분석</button>
+        </div>
+        <div id="food-list"></div>
+    </div>
+
+    <!-- 기록 보존용 캘린더 -->
+    <div class="section">
+        <h2>기록 캘린더</h2>
+        <div class="calendar" id="calendar"></div>
+        <button onclick="clearAllData()" style="width: 100%; margin-top: 15px; background: var(--danger-color); color: white;">전체 기록 초기화</button>
+    </div>
+</div>
+
+<script>
+    let currentSleepHours = 7.5;
+    
+    // 신 신체 스펙 맞춤 타겟 스토리지
+    let targets = { kcal: 2600, protein: 150, carb: 325, fat: 65, sugar: 65, sFat: 20, tFat: 2, cholesterol: 300, sodium: 2000 };
+
+    // 실시간 합산용 변수
+    let dailyTotals = { kcal: 0, protein: 0, carb: 0, fat: 0, sugar: 0, sFat: 0, tFat: 0, cholesterol: 0, sodium: 0, totalLoad: 0 };
+    
+    const foodDatabase = {
+        "닭가슴살": { kcal: 120, protein: 23, carb: 0, fat: 1.5, sugar: 0, sFat: 0.4, tFat: 0, cholesterol: 60, sodium: 65, stomachLoad: 2 },
+        "계란": { kcal: 75, protein: 6, carb: 0.6, fat: 5, sugar: 0.1, sFat: 1.5, tFat: 0, cholesterol: 190, sodium: 70, stomachLoad: 1 },
+        "삼겹살": { kcal: 330, protein: 15, carb: 0.5, fat: 30, sugar: 0, sFat: 10, tFat: 0.2, cholesterol: 70, sodium: 50, stomachLoad: 5 },
+        "소고기": { kcal: 250, protein: 22, carb: 0, fat: 18, sugar: 0, sFat: 7, tFat: 0.1, cholesterol: 80, sodium: 60, stomachLoad: 4 },
+        "단백질보충제": { kcal: 120, protein: 25, carb: 3, fat: 1, sugar: 1, sFat: 0.5, tFat: 0, cholesterol: 30, sodium: 120, stomachLoad: 1 }
+    };
+
+    let appData = JSON.parse(localStorage.getItem('healthcareData_v3')) || {
+        savedDays: [],
+        savedTotals: null,
+        userSpecs: { height: 175, weight: 75, fat: 12, muscle: 36 }
+    };
+
+    // 데이터 복구 로드
+    if (appData.userSpecs) {
+        document.getElementById('spec-height').value = appData.userSpecs.height;
+        document.getElementById('spec-weight').value = appData.userSpecs.weight;
+        document.getElementById('spec-fat').value = appData.userSpecs.fat;
+        document.getElementById('spec-muscle').value = appData.userSpecs.muscle;
+    }
+    if (appData.savedTotals) {
+        dailyTotals = appData.savedTotals;
+    }
+
+    // 과학적 신체 스펙 기반 타겟 공식 연산 엔진
+    function calculateTargets() {
+        const height = parseFloat(document.getElementById('spec-height').value) || 175;
+        const weight = parseFloat(document.getElementById('spec-weight').value) || 75;
+        const fat = parseFloat(document.getElementById('spec-fat').value) || 12;
+        const muscle = parseFloat(document.getElementById('spec-muscle').value) || 36;
+
+        // 로컬스토리지 임시저장
+        appData.userSpecs = { height, weight, fat, muscle };
+        localStorage.setItem('healthcareData_v3', JSON.stringify(appData));
+
+        // 기초대사량산출 (제지방량 기반 Katch-McArdle 공식 적용하여 정확도 상향)
+        const lbm = weight - fat; 
+        const bmr = 370 + (21.6 * lbm);
+        
+        // 근성장을 위한 활동대사량 설정 (근성장 타겟 린매스업 계수 1.5 적용)
+        targets.kcal = Math.round(bmr * 1.5);
+        
+        // 단백질 타겟 설정: 체중당 2g 커스텀 매칭
+        targets.protein = Math.round(weight * 2);
+        
+        // 지방 타겟 설정: 총 칼로리의 20~25% 세팅
+        targets.fat = Math.round((targets.kcal * 0.22) / 9);
+        
+        // 탄수화물 타겟 설정: 남은 칼로리 전부 탄수화물 배치
+        targets.carb = Math.round((targets.kcal - (targets.protein * 4) - (targets.fat * 9)) / 4);
+
+        // 부가 제한성분 세팅
+        targets.sugar = Math.round(targets.kcal * 0.1 / 4);
+        targets.sFat = Math.round(targets.kcal * 0.07 / 9);
+        targets.tFat = 2; 
+        targets.cholesterol = 300;
+        targets.sodium = 2000;
+
+        // 목표 뷰 반영 변경
+        document.getElementById('target-carb').innerText = targets.carb + 'g';
+        document.getElementById('target-fat').innerText = targets.fat + 'g';
+        document.getElementById('target-sugar').innerText = targets.sugar + 'g';
+        document.getElementById('target-sfat').innerText = targets.sFat + 'g';
+        document.getElementById('target-tfat').innerText = targets.tFat + 'g';
+        document.getElementById('target-chol').innerText = targets.cholesterol + 'mg';
+        document.getElementById('target-sodium').innerText = targets.sodium + 'mg';
+
+        updateDashboard();
+    }
+
+    // 실시간 대시보드 갱신 엔진
+    function updateDashboard() {
+        const kcalPercent = Math.min((dailyTotals.kcal / targets.kcal) * 100, 100);
+        const proteinPercent = Math.min((dailyTotals.protein / targets.protein) * 100, 100);
+
+        document.getElementById('kcal-progress-bar').style.width = `${kcalPercent}%`;
+        document.getElementById('protein-progress-bar').style.width = `${proteinPercent}%`;
+
+        document.getElementById('kcal-summary-text').innerText = `${Math.round(dailyTotals.kcal)} / ${targets.kcal} kcal (${Math.round(kcalPercent)}%)`;
+        document.getElementById('protein-summary-text').innerText = `${Math.round(dailyTotals.protein * 10) / 10} / ${targets.protein} g (${Math.round(proteinPercent)}%)`;
+
+        document.getElementById('current-carb').innerText = `${Math.round(dailyTotals.carb * 10) / 10}g`;
+        document.getElementById('current-fat').innerText = `${Math.round(dailyTotals.fat * 10) / 10}g`;
+        document.getElementById('current-sugar').innerText = `${Math.round(dailyTotals.sugar * 10) / 10}g`;
+        document.getElementById('current-sfat').innerText = `${Math.round(dailyTotals.sFat * 10) / 10}g`;
+        document.getElementById('current-tfat').innerText = `${Math.round(dailyTotals.tFat * 10) / 10}g`;
+        document.getElementById('current-chol').innerText = `${Math.round(dailyTotals.cholesterol)}mg`;
+        document.getElementById('current-sodium').innerText = `${Math.round(dailyTotals.sodium)}mg`;
+    }
+
+    // 다이얼 터치 및 드래그 제어부
+    const dial = document.getElementById('sleep-dial');
+    const handle = document.getElementById('dial-handle');
+    const dialValue = document.getElementById('dial-value');
+    const cycleValue = document.getElementById('cycle-value');
+    let isDragging = false;
+
+    function handleMove(e) {
+        if (!isDragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        
+        const rect = dial.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const angle = Math.atan2(clientY - centerY, clientX - centerX);
+        let deg = angle * (180 / Math.PI) + 90;
+        if (deg < 0) deg += 360;
+
+        currentSleepHours = Math.round((deg / 360) * 12 * 10) / 10;
+        dialValue.innerText = `${currentSleepHours.toFixed(1)} hrs`;
+        handle.style.transform = `rotate(${deg}deg)`;
+
+        const cycles = currentSleepHours / 1.5;
+        if (Math.abs(cycles - Math.round(cycles)) < 0.15) {
+            cycleValue.innerText = `(🔥 ${Math.round(cycles)}사이클 - 최적의 기상 타이밍!)`;
+            cycleValue.style.color = "var(--success-color)";
+        } else {
+            cycleValue.innerText = `(${Math.floor(cycles)}사이클 진행 중)`;
+            cycleValue.style.color = "#94a3b8";
+        }
+    }
+
+    dial.addEventListener('mousedown', () => isDragging = true);
+    dial.addEventListener('touchstart', () => isDragging = true, {passive: true});
+    document.addEventListener('mouseup', () => isDragging = false);
+    document.addEventListener('touchend', () => isDragging = false);
+    document.addEventListener('mousemove', handleMove);
+    document.addEventListener('touchmove', handleMove, {passive: false});
+
+    function saveSleepRecord() {
+        const quality = document.getElementById('sleep-quality').value;
+        let vitality, immunity, focus, muscleRisk, char, text;
+
+        if (currentSleepHours >= 7 && currentSleepHours <= 9) {
+            if (quality === 'good') {
+                vitality = "98%", immunity = "95%", focus = "96%", muscleRisk = "최저(안전)", char = "⚡🦁", text = "최상의 신체 상태입니다! 완벽한 호르몬 분비로 근성장이 극대화되고 두뇌 기능이 활성화됩니다. 오늘 고강도 훈련을 완벽하게 소화할 수 있습니다!";
+            } else {
+                vitality = "80%", immunity = "85%", focus = "80%", muscleRisk = "낮음", char = "😀", text = "안정적인 적정 수면입니다. 무난하게 하루 일과 및 웨이트 트레이닝을 진행하기 좋습니다.";
+            }
+        } else if (currentSleepHours < 7) {
+            vitality = "40%", immunity = "45%", focus = "35%", muscleRisk = "⚠️ 매우 높음", char = "💀", text = "수면 부족으로 코르티솔(스트레스 호르몬) 수치가 상승해 근손실 위험도가 급증하고 두뇌 집중력이 저하됩니다. 오늘은 중량을 낮추고 휴식을 권장합니다.";
+        } else {
+            vitality = "60%", immunity = "70%", focus = "50%", muscleRisk = "보통", char = "🐱💤", text = "과다 수면으로 인해 신체 리듬이 늘어져 일시적으로 몸이 무거울 수 있습니다. 가벼운 스트레칭으로 뇌를 먼저 깨우세요.";
+        }
+
+        document.getElementById('m-vitality').innerText = vitality;
+        document.getElementById('m-immunity').innerText = immunity;
+        document.getElementById('m-focus').innerText = focus;
+        document.getElementById('m-muscle-risk').innerText = muscleRisk;
+        document.getElementById('character').innerText = char;
+        document.getElementById('feedback-text').innerText = text;
+
+        const today = new Date().getDate();
+        if (!appData.savedDays.includes(today)) {
+            appData.savedDays.push(today);
+            appData.savedTotals = dailyTotals;
+            localStorage.setItem('healthcareData_v3', JSON.stringify(appData));
+            renderCalendar();
+        }
+        alert("오늘의 신체 생체 지표가 성공적으로 연산 및 기록되었습니다!");
+    }
+
+    function analyzeFood() {
+        const input = document.getElementById('food-input').value;
+        if (!input) return;
+
+        let totalKcal = 0, totalProtein = 0, totalCarb = 0, totalFat = 0;
+        let totalSugar = 0, totalSFat = 0, totalTFat = 0, totalCholesterol = 0;
+        let totalSodium = 0, totalLoad = 0;
+        let matched = [];
+
+        for (let food in foodDatabase) {
+            if (input.includes(food)) {
+                let mult = 1;
+                const matchAmount = input.match(new RegExp(food + '\s*(\d+)(g|개)'));
+                if (matchAmount) {
+                    const num = parseInt(matchAmount[1]);
+                    mult = matchAmount[2] === 'g' ? num / 100 : num;
+                }
+                
+                const db = foodDatabase[food];
+                totalKcal += db.kcal * mult;
+                totalProtein += db.protein * mult;
+                totalCarb += db.carb * mult;
+                totalFat += db.fat * mult;
+                totalSugar += db.sugar * mult;
+                totalSFat += db.sFat * mult;
+                totalTFat += db.tFat * mult;
+                totalCholesterol += db.cholesterol * mult;
+                totalSodium += db.sodium * mult;
+                totalLoad += db.stomachLoad * mult;
+                
+                matched.push(food);
+            }
+        }
+
+        if (matched.length === 0) {
+            alert("닭가슴살, 계란, 삼겹살 등의 단어로 입력해 보세요!");
+            return;
+        }
+
+        dailyTotals.kcal += totalKcal;
+        dailyTotals.protein += totalProtein;
+        dailyTotals.carb += totalCarb;
+        dailyTotals.fat += totalFat;
+        dailyTotals.sugar += totalSugar;
+        dailyTotals.sFat += totalSFat;
+        dailyTotals.tFat += totalTFat;
+        dailyTotals.cholesterol += totalCholesterol;
+        dailyTotals.sodium += totalSodium;
+
+        appData.savedTotals = dailyTotals;
+        localStorage.setItem('healthcareData_v3', JSON.stringify(appData));
+
+        updateDashboard();
+
+        // 정수화 세팅 (리스트 가시용)
+        totalKcal = Math.round(totalKcal);
+        totalProtein = Math.round(totalProtein * 10) / 10;
+        totalCarb = Math.round(totalCarb * 10) / 10;
+        totalFat = Math.round(totalFat * 10) / 10;
+        totalSugar = Math.round(totalSugar * 10) / 10;
+        totalSFat = Math.round(totalSFat * 10) / 10;
+        totalTFat = Math.round(totalTFat * 10) / 10;
+        totalCholesterol = Math.round(totalCholesterol);
+        totalSodium = Math.round(totalSodium);
+        totalLoad = Math.round(totalLoad);
+
+        const growthRate = totalProtein >= 30 ? "폭발적(🔥)" : "보통(👍)";
+        const loadText = totalLoad >= 6 ? "높음(🤢 부담)" : "편안(🍃)";
+
+        const list = document.getElementById('food-list');
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        
+        item.innerHTML = `
+            <div class="food-summary">
+                <strong>🍴 ${matched.join(', ')} 분석</strong>
+                <span style="font-size:11px; color:var(--accent-color);">근성장: ${growthRate} | 소화: ${loadText}</span>
+            </div>
+            <div class="nutrition-grid">
+                <div>🔥 칼로리: <strong>${totalKcal} kcal</strong></div>
+                <div>💪 단백질: <strong>${totalProtein} g</strong></div>
+                <div>🍞 탄수화물: <strong>${totalCarb} g</strong></div>
+                <div>🥑 지방: <strong>${totalFat} g</strong></div>
+                <div>🍬 당류: <strong>${totalSugar} g</strong></div>
+                <div>🧀 포화지방: <strong>${totalSFat} g</strong></div>
+                <div>🍿 트랜스지방: <strong>${totalTFat} g</strong></div>
+                <div>🍳 콜레스테롤: <strong>${totalCholesterol} mg</strong></div>
+                <div>🧂 나트륨: <strong>${totalSodium} mg</strong></div>
+                <div>💤 소화부하: <strong>${totalLoad}</strong></div>
+            </div>
+        `;
+        list.appendChild(item);
+        document.getElementById('food-input').value = '';
+    }
+
+    function renderCalendar() {
+        const calendar = document.getElementById('calendar');
+        calendar.innerHTML = '';
+        for (let i = 1; i <= 30; i++) {
+            const day = document.createElement('div');
+            day.className = 'calendar-day';
+            if (appData.savedDays.includes(i)) day.classList.add('recorded');
+            day.innerText = `${i}일`;
+            calendar.appendChild(day);
+        }
+    }
+
+    function clearAllData() {
+        if(confirm("정말 모든 데이터와 신체 스펙을 초기화하시겠습니까?")) {
+            localStorage.removeItem('healthcareData_v3');
+            appData = { savedDays: [], savedTotals: null, userSpecs: { height: 175, weight: 75, fat: 12, muscle: 36 } };
+            location.reload();
+        }
+    }
+
+    // 최초 로드 시 실행구동
+    calculateTargets();
+    renderCalendar();
+</script>
+
+</body>
+</html>
